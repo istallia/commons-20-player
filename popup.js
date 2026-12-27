@@ -39,7 +39,22 @@ const icon_captions = {
 
 /* --- 各種パラメータの読み込み＆初期設定 --- */
 if (typeof browser === 'undefined') browser = chrome;
+const showLastPreview = preview => {
+	const section = document.getElementById('last-preview');
+	section.hidden = !preview;
+	if (!preview) return;
+	const link = section.querySelector('a');
+	link.textContent = preview.title + ' (' + preview.commons_id + ')';
+	link.href = 'https://commons.nicovideo.jp/material/' + encodeURIComponent(preview.commons_id);
+};
+
 document.addEventListener('DOMContentLoaded', () => {
+	if (browser.storage.session) {
+		browser.storage.session.get('lastPreview').then(data => showLastPreview(data.lastPreview));
+		browser.storage.onChanged.addListener((changes, area) => {
+			if (area === 'session' && changes.lastPreview) showLastPreview(changes.lastPreview.newValue);
+		});
+	}
 	browser.runtime.sendMessage({ctrl:'get-preferences'}, params => {
 		/* 音量の読み出し */
 		sessionStorage.setItem('ista_volume_master', params['volume_master']);

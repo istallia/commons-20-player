@@ -39,6 +39,11 @@ browser.runtime.onMessage.addListener((request, sender, sendResponse) => {
 		});
 		return;
 	} else if (request.ctrl === 'update-title') {
+		if (browser.storage.session && !sender.tab?.incognito && request.now_playing !== false) {
+			browser.storage.session.set({
+				lastPreview : {title:request.title, commons_id:request.commons_id}
+			});
+		}
 		browser.runtime.sendMessage(request);
 		return;
 	} else if (request.ctrl === 'change-bgm-filter') {
